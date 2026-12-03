@@ -47,7 +47,7 @@ inductive Step : ProcessTree -> Process -> Syscall -> ProcessTree -> Prop
 
 inductive Multistep : ProcessTree -> ProcessTree -> Prop
 | refl {pt : ProcessTree} : Multistep pt pt
-| trans (pt pt' pt'' : ProcessTree) (p : Process) (s : Syscall) : Step pt p s pt' → Multistep pt pt'' → Multistep pt pt''
+| trans (pt pt' pt'' : ProcessTree) (p : Process) (s : Syscall) : Step pt p s pt' → Multistep pt' pt'' → Multistep pt pt''
 
 def ValidTree (pt : ProcessTree) : Prop :=
   Multistep ProcessTree.createProcessTree pt
@@ -59,7 +59,7 @@ inductive Descendant : ProcessTree -> ProcessId -> ProcessId -> Prop
 theorem process_tree_acyclic (t : ProcessTree) (pid : ProcessId) (ht : ValidTree t):
   ¬ Descendant t pid pid := by
   intro contra
-  induction ht with
+  cases ht with
   | refl =>
     cases contra with
     | child p pid cpid heq hc =>
@@ -89,4 +89,41 @@ theorem process_tree_acyclic (t : ProcessTree) (pid : ProcessId) (ht : ValidTree
         contradiction
       | trans x y z h _ _ ih =>
         exact ih (Descendant.trans _ _ _ _ hyz h)
-  | trans pt' pt'' p s _ _ ih => exact ih contra
+  | trans pt pt' _ p s hs ih => sorry
+
+def indeg (pid : ProcessId) (t : ProcessTree) : Nat :=
+  (t.getLiveProcesses.filter
+    (fun p => (t.pt.getProcess p).any
+      (fun proc => decide (pid ∈ proc.children))))
+  |> Finset.card
+
+theorem process_tree_indeg (t : ProcessTree) (ht : ValidTree t) :
+  ∀ (pid : ProcessId), pid ∈ t.getLiveProcesses → if t.root = pid then indeg pid t = 0 else indeg pid t = 1 := by
+  intro pid hin
+  by_cases h : t.root = pid
+  · rw [h, ite_eq_left rfl]
+    cases ht with
+    | refl =>
+      rw [ProcessTree.createProcessTree, indeg]
+      simp
+      intro x hmem
+      rw [ProcessTree.getLiveProcesses] at hmem
+      dsimp only at hmem
+      rw [Finmap.mem_keys, ProcessTable.emptyTable_eq] at hmem
+      rw [ProcessTable.addProcess_eq, Finmap.mem_insert] at hmem
+      dsimp only at hmem
+      cases hmem with
+      | inr h => cases h
+      | inl h =>
+        subst h
+        rw [ProcessTable.getProcess_addProcess]
+        dsimp
+        rfl
+    | trans pt' pt'' p s _ _ ih => sorry
+  · rw [ite_eq_right h]
+    cases ht with
+    | refl =>
+      exfalso
+      apply h
+      sorry
+    | trans pt' pt'' p s _ _ ih => sorry
