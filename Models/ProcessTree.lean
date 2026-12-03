@@ -68,8 +68,9 @@ theorem process_tree_acyclic (t : ProcessTree) (pid : ProcessId) (ht : ValidTree
       rw [ProcessTable.emptyTable_eq, ProcessTable.getProcess_addProcess] at heq
       dsimp only at heq
       rw [ProcessTable.getProcess, Finmap.lookup_empty] at heq
-      simp at heq
+      rw [Option.ite_none_right_eq_some] at heq
       obtain ⟨hpid, hp⟩ := heq
+      injections hp
       subst_vars
       contradiction
     | trans x y z hxy hyz =>
@@ -80,8 +81,9 @@ theorem process_tree_acyclic (t : ProcessTree) (pid : ProcessId) (ht : ValidTree
         rw [ProcessTable.emptyTable_eq, ProcessTable.getProcess_addProcess] at hp
         dsimp only at hp
         rw [ProcessTable.getProcess, Finmap.lookup_empty] at hp
-        simp at hp
+        rw [Option.ite_none_right_eq_some] at hp
         obtain ⟨_, hp⟩ := hp
+        injections hp
         subst hp
         dsimp at hc
         contradiction
