@@ -52,7 +52,7 @@ def ValidTree (pt : ProcessTree) : Prop :=
   Multistep ProcessTree.createProcessTree pt
 
 inductive Descendant : ProcessTree -> ProcessId -> ProcessId -> Prop
-| child (pt : ProcessTree) (p : Process) (pid cpid : ProcessId) (hp : pid ∈ pt.pt.keys ∧ pt.pt.getProcess pid = some p) (hc : cpid ∈ p.children): Descendant pt pid cpid
+| child (pt : ProcessTree) (p : Process) (pid cpid : ProcessId) (hp : pt.pt.getProcess pid = some p) (hc : cpid ∈ p.children): Descendant pt pid cpid
 | trans (pt : ProcessTree) (x y z : ProcessId) : Descendant pt x y → Descendant pt y z → Descendant pt x z
 
 theorem process_tree_acyclic (t : ProcessTree) (pid : ProcessId) (ht : ValidTree t):
@@ -61,47 +61,29 @@ theorem process_tree_acyclic (t : ProcessTree) (pid : ProcessId) (ht : ValidTree
   induction ht with
   | refl =>
     cases contra with
-    | child p pid cpid hp hc =>
-      obtain ⟨h, heq⟩ := hp
-      rw [ProcessTree.createProcessTree] at h
-      dsimp at h
-      rw [ProcessTable.emptyTable] at h
-      rw [ProcessTable.addProcess_eq] at h
-      rw [propext Finmap.mem_keys] at h
-      dsimp only at h
-      rw [Finmap.mem_insert] at h
-      cases h with
-      | inr h => cases h
-      | inl h =>
-        subst h
-        rw [ProcessTree.createProcessTree] at heq
-        dsimp only at heq
-        rw [ProcessTable.emptyTable_eq, ProcessTable.getProcess_addProcess] at heq
-        dsimp only at heq
-        simp at heq
-        subst heq
-        contradiction
+    | child p pid cpid heq hc =>
+      rw [ProcessTree.createProcessTree] at heq
+      dsimp only at heq
+      rw [ProcessTable.emptyTable_eq, ProcessTable.getProcess_addProcess] at heq
+      dsimp only at heq
+      rw [ProcessTable.getProcess, Finmap.lookup_empty] at heq
+      simp at heq
+      obtain ⟨hpid, hp⟩ := heq
+      subst_vars
+      contradiction
     | trans x y z hxy hyz =>
       induction hxy with
       | child p pid cpid hp hc =>
-        obtain ⟨hp, hc⟩ := hp
-        rw [ProcessTree.createProcessTree] at hc hp
-        dsimp only at hc hp
-        rw [propext Finmap.mem_keys] at hp
-        rw [ProcessTable.addProcess_eq] at hp
-        rw [Finmap.mem_insert] at hp
+        rw [ProcessTree.createProcessTree] at hp
         dsimp only at hp
-        rw [ProcessTable.emptyTable_eq] at hp
-        cases hp with
-        | inr h => cases h
-        | inl h =>
-          subst h
-          rw [ProcessTable.getProcess_addProcess] at hc
-          dsimp only at hc
-          simp at hc
-          subst hc
-          dsimp only at hc
-          contradiction
+        rw [ProcessTable.emptyTable_eq, ProcessTable.getProcess_addProcess] at hp
+        dsimp only at hp
+        rw [ProcessTable.getProcess, Finmap.lookup_empty] at hp
+        simp at hp
+        obtain ⟨_, hp⟩ := hp
+        subst hp
+        dsimp at hc
+        contradiction
       | trans x y z h _ _ ih =>
         exact ih (Descendant.trans _ _ _ _ hyz h)
   | trans pt' pt'' p s _ _ ih => exact ih contra
