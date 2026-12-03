@@ -32,8 +32,9 @@ namespace Process
 
 def spawn (parent : Process) (tree : ProcessTree) : ProcessTree :=
   let child := Process.mk tree.nextId ∅ (some parent.pid) ∅
-  let parent' := {parent with children := parent.children ∪ {tree.nextId}}
-  {tree.updateProcesses [child, parent'] with nextId := tree.nextId + 1}
+  let parent := {parent with children := parent.children ∪ {tree.nextId}}
+  let parent := {parent with handles := parent.handles ∪ {tree.nextId}}
+  {tree.updateProcesses [child, parent] with nextId := tree.nextId + 1}
 
 end Process
 
