@@ -1,0 +1,14 @@
+name = "models"
+version = "0.1.0"
+defaultTargets = ["models"]
+
+[[lean_lib]]
+name = "Models"
+
+[[lean_exe]]
+name = "models"
+root = "Main"
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
