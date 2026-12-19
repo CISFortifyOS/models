@@ -15,12 +15,15 @@ namespace ProcessTable
 @[expose] public def getProcess (tbl : ProcessTable) (pid : ProcessId) : Option Process :=
   tbl.lookup pid
 
-public theorem emptyTable_eq : emptyTable = (∅ : ProcessTable) := rfl
+@[expose] public def Has (pt : ProcessTable) (p : Process) : Prop :=
+  pt.getProcess p.pid = some p
 
-public theorem addProcess_eq (tbl : ProcessTable) (p : Process) :
+@[simp] public theorem emptyTable_eq : emptyTable = (∅ : ProcessTable) := rfl
+
+@[simp] public theorem addProcess_eq (tbl : ProcessTable) (p : Process) :
     tbl.addProcess p = tbl.insert p.pid p := rfl
 
-public theorem getProcess_eq (tbl : ProcessTable) (pid : ProcessId) :
+@[simp] public theorem getProcess_eq (tbl : ProcessTable) (pid : ProcessId) :
     tbl.getProcess pid = tbl.lookup pid := rfl
 
 /-! ### `getProcess` -/
@@ -43,7 +46,7 @@ public theorem getProcess_addProcess (tbl : ProcessTable) (p : Process) (pid : P
     (tbl.addProcess p).getProcess pid = if pid = p.pid then some p else tbl.getProcess pid := by
   by_cases h : pid = p.pid
   · subst h; simp
-  · simp [h, getProcess_addProcess_of_ne tbl p h]
+  · simp [h]
 
 public theorem getProcess_addProcess_eq_some {tbl : ProcessTable} {p q : Process}
     {pid : ProcessId} :
@@ -52,7 +55,7 @@ public theorem getProcess_addProcess_eq_some {tbl : ProcessTable} {p q : Process
   by_cases h : pid = p.pid
   · subst h
     simp [eq_comm]
-  · simp [getProcess_addProcess_of_ne tbl p h, h]
+  · simp [h]
 
 /-- A lookup in a singleton table can only return the inserted process. -/
 public theorem eq_of_getProcess_addProcess_emptyTable {p q : Process} {pid : ProcessId}
@@ -88,6 +91,8 @@ public theorem getProcess_eq_none_iff (tbl : ProcessTable) (pid : ProcessId) :
 public theorem mem_addProcess_emptyTable {p : Process} {pid : ProcessId} :
     pid ∈ emptyTable.addProcess p ↔ pid = p.pid := by
   simp
+  intro h
+  contradiction
 
 @[simp] public theorem mem_keys_addProcess {tbl : ProcessTable} {p : Process} {pid : ProcessId} :
     pid ∈ (tbl.addProcess p).keys ↔ pid = p.pid ∨ pid ∈ tbl.keys := by
