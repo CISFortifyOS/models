@@ -127,7 +127,11 @@ theorem getProcess_eq_some_iff_mem (p : Process) (s : System) (h : Valid s) (hp 
         congr
     | trans s s' p' sc hs hstep ih =>
       cases hstep with
-      | spawn_ok parent tree hp => sorry
+      | spawn_ok parent tree hparent =>
+        simp only [ProcessTable.getProcess_eq, Process.spawn, System.updateProcesses,
+          Finset.union_singleton, List.foldl_cons, System.updateProcess, ProcessTable.addProcess_eq,
+          List.foldl_nil, Finmap.mem_insert] at *
+        rwa [ProcessTable.Has, ProcessTable.getProcess_eq] at hp
   · intro hpid
     rw [← ProcessTable.getProcess_isSome_iff, hpid]
     simp
